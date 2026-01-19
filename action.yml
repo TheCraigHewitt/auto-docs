@@ -1,0 +1,74 @@
+name: 'auto-docs'
+description: 'Self-updating documentation system powered by AI. Automatically analyzes code changes and generates documentation updates.'
+author: 'Craig Hewitt'
+branding:
+  icon: 'file-text'
+  color: 'blue'
+
+inputs:
+  anthropic-api-key:
+    description: 'Anthropic API key for Claude'
+    required: true
+  config-path:
+    description: 'Path to docs-config.json'
+    required: false
+    default: './docs-config.json'
+  staging-url:
+    description: 'Base URL for staging site (for screenshots)'
+    required: false
+  auth-method:
+    description: 'Authentication method for screenshots (email-password, api-key, cookie, none)'
+    required: false
+    default: 'none'
+  auth-email:
+    description: 'Email for email-password auth'
+    required: false
+  auth-password:
+    description: 'Password for email-password auth'
+    required: false
+  auth-api-key:
+    description: 'API key for api-key auth'
+    required: false
+  auth-cookies:
+    description: 'JSON array of cookies for cookie auth'
+    required: false
+  vercel-bypass-secret:
+    description: 'Vercel automation bypass secret for protected deployments'
+    required: false
+  dry-run:
+    description: 'Skip writing files, just show what would change'
+    required: false
+    default: 'false'
+  skip-screenshots:
+    description: 'Skip screenshot capture'
+    required: false
+    default: 'false'
+  create-pr:
+    description: 'Create a pull request with the changes'
+    required: false
+    default: 'true'
+  pr-branch:
+    description: 'Branch name for the PR (default: auto-docs/update-TIMESTAMP)'
+    required: false
+  pr-title:
+    description: 'Custom PR title'
+    required: false
+  github-token:
+    description: 'GitHub token for creating PRs'
+    required: false
+
+outputs:
+  docs-updated:
+    description: 'Whether any documentation was updated'
+  updated-articles:
+    description: 'JSON array of updated article paths'
+  captured-screenshots:
+    description: 'JSON array of captured screenshot paths'
+  pr-number:
+    description: 'Pull request number if created'
+  pr-url:
+    description: 'Pull request URL if created'
+
+runs:
+  using: 'node20'
+  main: 'dist/action/index.js'

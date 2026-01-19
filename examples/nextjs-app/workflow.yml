@@ -1,0 +1,68 @@
+# .github/workflows/update-docs.yml
+# Example GitHub Actions workflow for auto-docs with a Next.js application
+
+name: Update Documentation
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (no file writes)'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  update-docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for git diff
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium
+
+      - name: Run auto-docs
+        uses: craighewitt/auto-docs@v1
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          config-path: ./docs-config.json
+
+          # Screenshots configuration
+          staging-url: ${{ vars.STAGING_URL }}
+          auth-method: email-password
+          auth-email: ${{ secrets.TEST_USER_EMAIL }}
+          auth-password: ${{ secrets.TEST_USER_PASSWORD }}
+          vercel-bypass-secret: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+
+          # PR configuration
+          create-pr: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+          # Options
+          dry-run: ${{ inputs.dry_run || 'false' }}
+          skip-screenshots: false
+
+      - name: Summary
+        run: |
+          echo "## Documentation Update Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Docs Updated: ${{ steps.auto-docs.outputs.docs-updated }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Updated Articles: ${{ steps.auto-docs.outputs.updated-articles }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Screenshots: ${{ steps.auto-docs.outputs.captured-screenshots }}" >> $GITHUB_STEP_SUMMARY
+          if [ -n "${{ steps.auto-docs.outputs.pr-url }}" ]; then
+            echo "- PR: ${{ steps.auto-docs.outputs.pr-url }}" >> $GITHUB_STEP_SUMMARY
+          fi

@@ -1,0 +1,148 @@
+{
+  "app": {
+    "name": "MyApp",
+    "description": "A SaaS platform for project management. Users can create workspaces, manage tasks, collaborate with team members, and track progress."
+  },
+  "docs": {
+    "contentDir": "./docs",
+    "screenshotDir": "./public/screenshots",
+    "format": "mdx"
+  },
+  "git": {
+    "baseBranch": "main",
+    "headBranch": "develop",
+    "prTargetBranch": "main"
+  },
+  "auth": {
+    "method": "email-password",
+    "loginPath": "/login",
+    "loginApiEndpoint": "/api/auth/login",
+    "successUrlPattern": "/(dashboard|home|projects)"
+  },
+  "categories": [
+    {
+      "name": "getting-started",
+      "codePaths": [
+        "src/pages/onboarding/**",
+        "src/components/onboarding/**",
+        "lib/setup/**"
+      ],
+      "articles": ["quickstart", "installation", "first-project"],
+      "screenshots": [
+        {
+          "path": "/onboarding",
+          "name": "onboarding-welcome",
+          "waitForSelector": "[data-testid='welcome-screen']",
+          "delay": 1000
+        },
+        {
+          "path": "/onboarding/create-project",
+          "name": "create-first-project",
+          "waitForSelector": "[data-testid='project-form']"
+        }
+      ]
+    },
+    {
+      "name": "workspaces",
+      "codePaths": [
+        "src/pages/workspaces/**",
+        "src/components/workspace/**",
+        "lib/workspace/**",
+        "api/workspaces/**"
+      ],
+      "articles": [
+        "creating-workspaces",
+        "workspace-settings",
+        "inviting-members",
+        "workspace-roles"
+      ],
+      "screenshots": [
+        {
+          "path": "/workspaces",
+          "name": "workspace-list",
+          "waitForSelector": "[data-testid='workspace-list']"
+        },
+        {
+          "path": "/workspaces/settings",
+          "name": "workspace-settings",
+          "waitForSelector": "[data-testid='settings-form']"
+        }
+      ]
+    },
+    {
+      "name": "tasks",
+      "codePaths": [
+        "src/pages/tasks/**",
+        "src/components/task/**",
+        "lib/tasks/**",
+        "api/tasks/**"
+      ],
+      "articles": [
+        "creating-tasks",
+        "task-details",
+        "task-assignments",
+        "due-dates-reminders"
+      ],
+      "screenshots": [
+        {
+          "path": "/tasks",
+          "name": "task-board",
+          "waitForSelector": "[data-testid='task-board']",
+          "fullPage": false,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "/tasks/1",
+          "name": "task-detail-view",
+          "waitForSelector": "[data-testid='task-detail']",
+          "delay": 500
+        }
+      ]
+    },
+    {
+      "name": "collaboration",
+      "codePaths": [
+        "src/components/comments/**",
+        "src/components/mentions/**",
+        "lib/notifications/**",
+        "api/notifications/**"
+      ],
+      "articles": ["commenting", "mentions", "notifications", "activity-feed"],
+      "screenshots": [
+        {
+          "path": "/tasks/1",
+          "name": "comments-section",
+          "waitForSelector": "[data-testid='comments']"
+        }
+      ]
+    },
+    {
+      "name": "billing",
+      "codePaths": [
+        "src/pages/settings/billing/**",
+        "lib/stripe/**",
+        "api/billing/**",
+        "api/webhooks/stripe/**"
+      ],
+      "articles": [
+        "plans-pricing",
+        "upgrading",
+        "billing-management",
+        "invoices"
+      ],
+      "screenshots": [
+        {
+          "path": "/settings/billing",
+          "name": "billing-overview",
+          "waitForSelector": "[data-testid='billing-section']"
+        },
+        {
+          "path": "/settings/billing/plans",
+          "name": "plan-selection",
+          "waitForSelector": "[data-testid='plan-cards']"
+        }
+      ]
+    }
+  ]
+}
