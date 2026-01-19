@@ -131,6 +131,28 @@ jobs:
 | `headBranch`     | string | Optional head branch (default: "HEAD")         |
 | `prTargetBranch` | string | Target branch for PRs                          |
 
+### AI Configuration (Optional)
+
+| Field                 | Type   | Description                                               |
+| --------------------- | ------ | --------------------------------------------------------- |
+| `model`               | string | Claude model to use (default: "claude-sonnet-4-20250514") |
+| `analysisMaxTokens`   | number | Max tokens for change analysis (default: 4096)            |
+| `generationMaxTokens` | number | Max tokens for content generation (default: 8192)         |
+
+Example:
+
+```json
+{
+  "ai": {
+    "model": "claude-sonnet-4-20250514",
+    "analysisMaxTokens": 4096,
+    "generationMaxTokens": 8192
+  }
+}
+```
+
+The model can also be set via the `ANTHROPIC_MODEL` environment variable, which takes precedence over the config file.
+
 ### Category Configuration
 
 | Field         | Type         | Description                                   |
@@ -258,18 +280,19 @@ const analysis = await analyzeChanges(config, gitDiff, changedFiles);
 
 ## Environment Variables
 
-| Variable               | Description                                        |
-| ---------------------- | -------------------------------------------------- |
-| `ANTHROPIC_API_KEY`    | Required. Claude API key                           |
-| `STAGING_URL`          | Base URL for staging site                          |
-| `AUTH_METHOD`          | Auth method: email-password, api-key, cookie, none |
-| `AUTH_EMAIL`           | Email for email-password auth                      |
-| `AUTH_PASSWORD`        | Password for email-password auth                   |
-| `AUTH_API_KEY`         | API key for api-key auth                           |
-| `AUTH_COOKIES`         | JSON array for cookie auth                         |
-| `VERCEL_BYPASS_SECRET` | Vercel protection bypass token                     |
-| `GIT_DIFF_BASE`        | Override base ref for git diff                     |
-| `DRY_RUN`              | Set to "true" to skip file writes                  |
+| Variable               | Description                                               |
+| ---------------------- | --------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`    | Required. Claude API key                                  |
+| `ANTHROPIC_MODEL`      | Claude model override (default: claude-sonnet-4-20250514) |
+| `STAGING_URL`          | Base URL for staging site                                 |
+| `AUTH_METHOD`          | Auth method: email-password, api-key, cookie, none        |
+| `AUTH_EMAIL`           | Email for email-password auth                             |
+| `AUTH_PASSWORD`        | Password for email-password auth                          |
+| `AUTH_API_KEY`         | API key for api-key auth                                  |
+| `AUTH_COOKIES`         | JSON array for cookie auth                                |
+| `VERCEL_BYPASS_SECRET` | Vercel protection bypass token                            |
+| `GIT_DIFF_BASE`        | Override base ref for git diff                            |
+| `DRY_RUN`              | Set to "true" to skip file writes                         |
 
 ## Examples
 

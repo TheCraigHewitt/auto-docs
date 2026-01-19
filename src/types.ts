@@ -74,6 +74,16 @@ export type AuthMethod =
   | "custom"
   | "none";
 
+/** AI provider configuration */
+export interface AIConfig {
+  /** Claude model to use (default: "claude-sonnet-4-20250514") */
+  model?: string;
+  /** Maximum tokens for analysis (default: 4096) */
+  analysisMaxTokens?: number;
+  /** Maximum tokens for content generation (default: 8192) */
+  generationMaxTokens?: number;
+}
+
 /** Authentication configuration */
 export interface AuthConfig {
   /** Authentication method */
@@ -104,6 +114,8 @@ export interface AutoDocsConfig {
   docs: DocsConfig;
   /** Git workflow settings */
   git: GitConfig;
+  /** AI provider settings (optional) */
+  ai?: AIConfig;
   /** Authentication settings (optional, for screenshots) */
   auth?: AuthConfig;
   /** Documentation categories */

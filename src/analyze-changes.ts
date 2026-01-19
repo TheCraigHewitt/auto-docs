@@ -23,6 +23,26 @@ const DEFAULT_RATE_LIMIT: RateLimitConfig = {
   maxDelay: 10000,
 };
 
+/** Default Claude model to use */
+const DEFAULT_MODEL = "claude-sonnet-4-20250514";
+
+/**
+ * Get the Claude model to use, checking (in order):
+ * 1. Config file (ai.model)
+ * 2. Environment variable (ANTHROPIC_MODEL)
+ * 3. Default model
+ */
+function getModel(config: AutoDocsConfig): string {
+  return config.ai?.model || process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
+}
+
+/**
+ * Get max tokens for analysis, checking config or using default
+ */
+function getAnalysisMaxTokens(config: AutoDocsConfig): number {
+  return config.ai?.analysisMaxTokens || 4096;
+}
+
 /**
  * Analyze code changes to identify which docs need updating.
  * Uses a combination of pattern matching and Claude AI analysis.
@@ -102,7 +122,7 @@ async function analyzeWithClaude(
   // Load and render the analysis prompt
   const prompt = renderBuiltInTemplate("analyze-changes.md", context);
 
-  const response = await callClaudeWithRetry(client, prompt);
+  const response = await callClaudeWithRetry(client, prompt, config);
 
   // Parse the response
   const jsonMatch = response.match(/\{[\s\S]*\}/);
@@ -124,15 +144,20 @@ async function analyzeWithClaude(
 async function callClaudeWithRetry(
   client: Anthropic,
   prompt: string,
-  config: RateLimitConfig = DEFAULT_RATE_LIMIT,
+  docsConfig: AutoDocsConfig,
+  rateLimitConfig: RateLimitConfig = DEFAULT_RATE_LIMIT,
 ): Promise<string> {
   let lastError: Error | null = null;
+  const model = getModel(docsConfig);
+  const maxTokens = getAnalysisMaxTokens(docsConfig);
 
-  for (let attempt = 0; attempt < config.maxRetries; attempt++) {
+  console.log(`Using model: ${model}`);
+
+  for (let attempt = 0; attempt < rateLimitConfig.maxRetries; attempt++) {
     try {
       const response = await client.messages.create({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 4096,
+        model,
+        max_tokens: maxTokens,
         messages: [
           {
             role: "user",
@@ -151,10 +176,10 @@ async function callClaudeWithRetry(
       lastError = error as Error;
       console.warn(`Claude API attempt ${attempt + 1} failed:`, error);
 
-      if (attempt < config.maxRetries - 1) {
+      if (attempt < rateLimitConfig.maxRetries - 1) {
         const delay = Math.min(
-          config.baseDelay * Math.pow(2, attempt),
-          config.maxDelay,
+          rateLimitConfig.baseDelay * Math.pow(2, attempt),
+          rateLimitConfig.maxDelay,
         );
         console.log(`Retrying in ${delay}ms...`);
         await sleep(delay);

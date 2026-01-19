@@ -24,6 +24,26 @@ const DEFAULT_RATE_LIMIT: RateLimitConfig = {
   maxDelay: 10000,
 };
 
+/** Default Claude model to use */
+const DEFAULT_MODEL = "claude-sonnet-4-20250514";
+
+/**
+ * Get the Claude model to use, checking (in order):
+ * 1. Config file (ai.model)
+ * 2. Environment variable (ANTHROPIC_MODEL)
+ * 3. Default model
+ */
+function getModel(config: AutoDocsConfig): string {
+  return config.ai?.model || process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
+}
+
+/**
+ * Get max tokens for generation, checking config or using default
+ */
+function getGenerationMaxTokens(config: AutoDocsConfig): number {
+  return config.ai?.generationMaxTokens || 8192;
+}
+
 /**
  * Validate and sanitize a path component (category or slug) to prevent path traversal.
  */
@@ -242,7 +262,7 @@ async function generateWithClaude(
   // Load and render the generation prompt
   const prompt = renderBuiltInTemplate("generate-content.md", context);
 
-  const response = await callClaudeWithRetry(client, prompt);
+  const response = await callClaudeWithRetry(client, prompt, config);
 
   // Clean up response (remove any accidental code fences)
   let cleaned = response.trim();
@@ -264,15 +284,20 @@ async function generateWithClaude(
 async function callClaudeWithRetry(
   client: Anthropic,
   prompt: string,
+  docsConfig: AutoDocsConfig,
   rateLimitConfig: RateLimitConfig = DEFAULT_RATE_LIMIT,
 ): Promise<string> {
   let lastError: Error | null = null;
+  const model = getModel(docsConfig);
+  const maxTokens = getGenerationMaxTokens(docsConfig);
+
+  console.log(`Using model: ${model}`);
 
   for (let attempt = 0; attempt < rateLimitConfig.maxRetries; attempt++) {
     try {
       const response = await client.messages.create({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 8192,
+        model,
+        max_tokens: maxTokens,
         messages: [
           {
             role: "user",

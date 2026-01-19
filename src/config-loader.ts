@@ -109,7 +109,7 @@ function validateConfig(config: unknown): AutoDocsConfig {
     validateAuth(cfg.auth);
   }
 
-  return cfg as AutoDocsConfig;
+  return cfg as unknown as AutoDocsConfig;
 }
 
 /**
